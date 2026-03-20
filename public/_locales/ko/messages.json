@@ -146,7 +146,13 @@
     "web_search": {
         "message": "웹 검색"
     },
-    "ai_search": {
-        "message": "AI 검색"
-    }
+"ai_search": {
+"message": "AI 검색"
+},
+"locate": {
+"message": "위치"
+},
+"locateError": {
+"message": "상위 폴더를 찾을 수 없습니다"
+}
 }

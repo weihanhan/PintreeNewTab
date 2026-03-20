@@ -5,11 +5,11 @@ import {
     fetchFaviconAsBase64,
     findInTree,
     findParentFolders,
-    isValidUrl,
-    getFaviconURL
+    getFaviconURL,
+    isValidUrl
 } from "@/entrypoints/page/utils/utils.js";
 import db from "@/entrypoints/page/utils/IndexedDB.js";
-import { dbNames, IconsStr, SetUpStr } from "@/entrypoints/page/config/index.js";
+import {dbNames, IconsStr, SetUpStr} from "@/entrypoints/page/config/index.js";
 import Sortable from 'sortablejs';
 //导入资源
 import empty_svg from '/images/empty.svg';
@@ -707,6 +707,7 @@ function i18n() {
     copyUrl_i18n.textContent = browser.i18n.getMessage("copyUrl");
     editBookmark_i18n.textContent = browser.i18n.getMessage("editBookmark");
     del_i18n.textContent = browser.i18n.getMessage("del");
+    locate_i18n.textContent = browser.i18n.getMessage("locate");
     bookmarkAdd_i18n.textContent = browser.i18n.getMessage("bookmarkAdd");
     newFolder_i18n.textContent = browser.i18n.getMessage("newFolder");
     //书签编辑
@@ -729,6 +730,45 @@ function i18n() {
     folderNameNotEmpty_i18n.textContent = browser.i18n.getMessage("folderNameNotEmpty");
 }
 
+//定位到书签/文件夹的原始位置
+function locateToOriginal(bookmarkId, parentId) {
+    //查找父文件夹
+    let parentFolder = null;
+    findInTree(firstLayer, (node) => {
+        if (node.id === parentId) {
+            parentFolder = node;
+            return true;
+        }
+        return false;
+    });
+
+    if (!parentFolder) {
+        MessageBoxError(browser.i18n.getMessage("locateError") || "无法找到父文件夹");
+        return;
+    }
+
+    //获取完整路径
+    const path = findParentFolders(firstLayer, parentId).slice(0, -1);
+    path.push({
+        id: parentFolder.id,
+        title: parentFolder.title,
+        children: parentFolder.children
+    });
+
+    //渲染书签内容（自动更新侧边栏和面包屑）
+    renderBookmarks(parentFolder.children, path);
+
+    //滚动并高亮目标元素
+    setTimeout(() => {
+        const element = document.querySelector(`[data-id="${bookmarkId}"]`);
+        if (element) {
+            element.scrollIntoView({behavior: 'smooth', block: 'center'});
+            element.classList.add('highlight-locate');
+            setTimeout(() => element.classList.remove('highlight-locate'), 2000);
+        }
+    }, 100);
+}
+
 //读取配置判断是否显示右键菜单
 function ContextMenuSet(e, link) {
     e.preventDefault();//阻止默认菜单显示
@@ -742,8 +782,16 @@ function ContextMenuSet(e, link) {
 
 //右键菜单
 function ContextMenu(e, link) {
-    let { id, url, title } = link;
+    let {id, url, title, parentId} = link;
     const contextMenu = document.getElementById('context-menu');
+
+    //动态显示/隐藏"定位"菜单项（仅在搜索结果中显示）
+    const locateItem = document.getElementById("locate");
+    if (BookmarkFolderActiveId === null && parentId) {
+        locateItem.classList.remove("hidden");
+    } else {
+        locateItem.classList.add("hidden");
+    }
 
     // 右键菜单逻辑
     MenuPosition(e, contextMenu);
@@ -850,6 +898,13 @@ function ContextMenu(e, link) {
                 });
         }
     }
+    //定位到原始位置（仅在搜索结果中可用）
+    document.getElementById("locate").onclick = () => {
+        if (parentId) {
+            locateToOriginal(id, parentId);
+        }
+        closeMenu();
+    };
 
     contextMenu.oncontextmenu = function (e) {
         e.preventDefault();

@@ -146,7 +146,13 @@
     "web_search": {
         "message": "Web 搜索"
     },
-    "ai_search": {
-        "message": "AI 搜索"
-    }
+"ai_search": {
+"message": "AI 搜索"
+},
+"locate": {
+"message": "定位"
+},
+"locateError": {
+"message": "無法找到父資料夾"
+}
 }

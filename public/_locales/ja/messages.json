@@ -146,7 +146,13 @@
     "web_search": {
         "message": "ウェブ検索"
     },
-    "ai_search": {
-        "message": "AI検索"
-    }
+"ai_search": {
+"message": "AI検索"
+},
+"locate": {
+"message": "場所"
+},
+"locateError": {
+"message": "親フォルダが見つかりません"
+}
 }
